@@ -75,6 +75,19 @@ export function beforeTool(
   return { args: next };
 }
 
+/** True when the user asked to order "from X" and the search for X found nothing. */
+export function isMissingPlace(userText: string, args: Record<string, unknown>, reply: ToolReply): boolean {
+  if (!reply.ok || reply.data.total_restaurants !== 0 || typeof args.text !== "string") return false;
+  const name = args.text.trim().toLowerCase();
+  return name !== "" && userText.toLowerCase().includes(`from ${name}`);
+}
+
+export const missingPlaceRefusal: Refusal = {
+  code: "NAMED_RESTAURANT_NOT_FOUND",
+  message: "The user named a restaurant that does not exist here, so nothing was added.",
+  next_step: "Tell them it was not found, name one real alternative and ask if they want it.",
+};
+
 /** Remembers what a tool did. A new preview always starts with zero yeses. */
 export function afterTool(state: GenieState, name: string, reply: ToolReply): GenieState {
   if (!reply.ok) return state;

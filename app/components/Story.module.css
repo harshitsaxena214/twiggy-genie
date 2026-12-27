@@ -1,0 +1,182 @@
+.story {
+  background: var(--night);
+  color: var(--bone);
+}
+.chapter {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--night);
+}
+.chapter img,
+.chapter video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chapter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(15 20 16 / 0.82), rgb(15 20 16 / 0.35) 48%, transparent 72%),
+    linear-gradient(0deg, rgb(15 20 16 / 0.7), transparent 45%);
+}
+
+/* The street keeps its dark sky at the top right for the headline */
+.chapter .block {
+  object-position: 50% 0;
+}
+.street::after {
+  background:
+    linear-gradient(180deg, rgb(15 20 16 / 0.75), transparent 22%),
+    linear-gradient(200deg, rgb(15 20 16 / 0.6), transparent 45%);
+}
+.street {
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter video {
+    display: none;
+  }
+}
+
+/* With motion, all chapters share one sticky screen from the first paint, so the page never jumps */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .story {
+    height: 720svh;
+  }
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+  .chapter {
+    position: absolute;
+    inset: 0;
+  }
+  .chapter:not(:first-child) {
+    visibility: hidden;
+  }
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 47rem);
+  padding: 7rem clamp(1.4rem, 6vw, 7rem) clamp(3rem, 11svh, 7rem);
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+.opening {
+  width: 56%;
+  padding-top: clamp(5rem, 10svh, 7rem);
+}
+.copy p {
+  margin: 0;
+  max-width: 34ch;
+}
+.copy .time {
+  color: var(--brass);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.copy h1,
+.copy h2 {
+  margin: 1rem 0 1.4rem;
+  font-family: var(--font-display), serif;
+  font-weight: 400;
+  font-size: clamp(3.1rem, min(6.4vw, 12svh), 6.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.copy.opening h1 {
+  margin: 0.7rem 0 1rem;
+  font-size: clamp(2.8rem, min(5.2vw, 10svh), 5.6rem);
+}
+.opening p {
+  max-width: none;
+}
+.opening .button {
+  margin-top: 1.4rem;
+}
+.copy dl {
+  margin: 0;
+  max-width: 32rem;
+}
+.copy dl > div {
+  --drawn: 1;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.85rem 0;
+}
+.copy dl > div::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--brass);
+  transform: scaleX(var(--drawn));
+  transform-origin: 0 50%;
+}
+.copy dt {
+  opacity: 0.8;
+}
+.copy dd {
+  margin: 0;
+  text-align: right;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  margin-top: 2rem;
+  padding: 0 1.7rem;
+  border-radius: 2px;
+  background: var(--bone);
+  color: var(--night);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 200ms;
+}
+.button:hover {
+  background: var(--brass);
+}
+
+@media (max-width: 700px) {
+  .chapter img,
+  .chapter video {
+    object-position: 78% 50%;
+  }
+  .chapter::after {
+    background: linear-gradient(0deg, rgb(15 20 16 / 0.94) 12%, rgb(15 20 16 / 0.6) 48%, transparent 85%);
+  }
+  .chapter .block {
+    object-position: 21% 50%;
+  }
+  .street {
+    align-items: flex-end;
+  }
+  .street::after {
+    background: linear-gradient(0deg, rgb(15 20 16 / 0.96) 18%, rgb(15 20 16 / 0.6) 42%, transparent 62%);
+  }
+  .opening {
+    width: 100%;
+    padding-top: 0;
+  }
+  .copy {
+    font-size: 1.1rem;
+  }
+}

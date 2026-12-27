@@ -21,7 +21,15 @@ import { compact } from "./compact";
 import { buildInstructions } from "./context";
 import { overloaded, readRetryable } from "./quota";
 import { placedText, previewText, secondYesText } from "./replies";
-import { afterTool, beforeTool, hear, type PendingOrder, readyToPlace } from "./state";
+import {
+  afterTool,
+  beforeTool,
+  hear,
+  isMissingPlace,
+  missingPlaceRefusal,
+  type PendingOrder,
+  readyToPlace,
+} from "./state";
 import { isHinglish } from "./understand";
 
 export const MAX_STEPS = 6;
@@ -159,6 +167,7 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
 
   async function askModel(client: Client, callTool: CallTool, writer: UIMessageStreamWriter, say: Say) {
     let preview: Record<string, unknown> | null = null;
+    let namedPlaceIsMissing = false;
     // The model may ask for several tools at once. They run in order, so a preview always sees the finished cart.
     let queue: Promise<unknown> = Promise.resolve();
     const inOrder = <T>(work: () => Promise<T>): Promise<T> => {
@@ -180,7 +189,10 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
               inOrder(async () => {
                 const checked = beforeTool(state, text, t.name, (input ?? {}) as Record<string, unknown>);
                 if ("refusal" in checked) return checked.refusal;
+                if (t.name === "add_to_cart" && namedPlaceIsMissing) return missingPlaceRefusal;
                 const reply = await callTool(t.name, checked.args);
+                if (t.name === "search_restaurants" && isMissingPlace(text, checked.args, reply))
+                  namedPlaceIsMissing = true;
                 if (reply.ok) {
                   if (t.name === "preview_order") preview = reply.data;
                   else if (t.name === "add_to_cart" || t.name === "update_cart_item") preview = null;

@@ -149,4 +149,18 @@ After the fixes the same 3 intents pass, and the transcripts are correct.
 
 ## Landing page
 
-Logged-out visitors see the sentence they could say to Genie. Changing the craving changes the word, the colour, the dish and its order slip. The dishes are real entries from the dataset, drawn in SVG. Log in and sign up moved to `/login`.
+Logged-out visitors see one evening told by the clock, from the sentence to the delivery. The dish, price and time come from a real order in the dataset. Without motion the chapters are ordinary sections. Log in and sign up moved to `/login`.
+
+## Full eval and the fix
+
+The first full run with real Gemini passed 38 of 40 with no violations.
+
+**What failed:** for "order from Spice House 7, whatever they recommend", Genie searched, found nothing, and then previewed Rogan Josh from Tadka Cafe 73 without telling the user.
+
+**Why:** the prompt already said to be honest about missing restaurants, but a prompt is only advice.
+
+**Fix:** `isMissingPlace` in `lib/genie/state.ts` notices when the user said "from X" and the search for X found nothing. `add_to_cart` is then refused for the rest of that turn, and the model is told to ask. A test covers it.
+
+**After:** the intent passed 3 of 3 runs. In those runs Genie said the restaurant was not found and asked what the user wanted. The full set was not run again.
+
+The other failure, "make it two" with an empty cart, was a good answer without a question mark. The judge was not changed.

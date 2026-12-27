@@ -1,9 +1,10 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Anek_Latin } from "next/font/google";
+import { Hanken_Grotesk, Marcellus } from "next/font/google";
 import type { ReactNode } from "react";
 
-const anek = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anek", display: "swap" });
+const display = Marcellus({ subsets: ["latin"], weight: "400", variable: "--font-display", display: "swap" });
+const text = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-text", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Twiggy Genie: dinner in one sentence",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={anek.variable}>
+    <html lang="en-IN" className={`${display.variable} ${text.variable}`}>
       <body>{children}</body>
     </html>
   );

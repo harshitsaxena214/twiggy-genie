@@ -218,6 +218,17 @@ describe("rules the model cannot break", () => {
   });
 });
 
+it("does not swap a restaurant the user named for another one", async () => {
+  const add: Step = [["add_to_cart", { dish_id: "D0001" }]];
+  const swap = (text: string) =>
+    scripted([[["search_restaurants", { text }]], add, "Would you like Chaat Hub 1 instead?"]);
+  const user = await newUser(db);
+  const missing = await chat(user, "order from Spice House 7", swap("Spice House 7"));
+  expect(missing.metrics.toolCalls).toEqual(["search_restaurants"]);
+  const real = await chat(await newUser(db), "order from Chaat Hub 1", swap("Chaat Hub 1"));
+  expect(real.metrics.toolCalls).toContain("add_to_cart");
+});
+
 it("remembers the usual order", async () => {
   const user = await newUser(db);
   await addToCart(db, user.userId, { dish_id: "D0001", quantity: 1 });

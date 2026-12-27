@@ -1,16 +1,18 @@
 :root {
-  --page: #f3f4ee;
-  --surface: #fdfdf9;
-  --line: #d5d6c9;
-  --text: #2b1d1a;
-  --muted: #62564f;
-  --accent: #b23a24;
-  --accent-dark: #942d1a;
-  --turmeric: #dfab45;
-  --soft: #f1dfb4;
-  --ok: #3a5c38;
-  --warn: #7a4a0a;
-  --error: #a3301f;
+  --page: #f3efe6;
+  --surface: #fbf9f4;
+  --line: #d9d2c3;
+  --text: #1a201b;
+  --muted: #5c5f55;
+  --accent: #22352a;
+  --accent-dark: #35503f;
+  --night: #0f1410;
+  --bone: #ece5d6;
+  --brass: #c9a86c;
+  --soft: #e7dfcd;
+  --ok: #2f5a3d;
+  --warn: #7a5210;
+  --error: #96301f;
   color-scheme: light;
 }
 * {
@@ -21,7 +23,7 @@ body {
   background: var(--page);
   color: var(--text);
   font:
-    16px / 1.5 var(--font-anek),
+    16px / 1.5 var(--font-text),
     system-ui,
     sans-serif;
 }
@@ -187,6 +189,12 @@ code.block {
   margin: 6vh auto;
   padding: 1rem;
 }
+h1,
+h2 {
+  font-family: var(--font-display), serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .auth h1 {
   font-size: 2.4rem;
   line-height: 1;
@@ -194,7 +202,8 @@ code.block {
   margin-top: 1.6rem;
 }
 .home {
-  font-weight: 800;
+  font-family: var(--font-display), serif;
+  font-size: 1.3rem;
   text-decoration: none;
 }
 .auth form {

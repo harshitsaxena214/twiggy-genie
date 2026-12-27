@@ -6,7 +6,7 @@ Order food from any AI assistant. Twiggy Genie is three pieces in one Next.js ap
 - **MCP server** at `/mcp`: nine typed tools behind a bearer token for each user.
 - **Genie**: a web chat agent that orders through the same MCP tools.
 
-**Live link:** _added after deployment_ · **How it works:** [ARCHITECTURE.md](ARCHITECTURE.md)
+**Live link:** https://twiggy-genie-lemon-eta.vercel.app · **How it works:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ## Run it locally
 
@@ -95,7 +95,30 @@ npm run eval -- --yes              # all 40 intents, resumes where it stopped
 
 Each intent gets a new user and runs through the real Genie agent and MCP server. `evals/judge.ts` checks the result against the raw dataset and shares no code with the guardrails it tests. Full transcripts are saved in `evals/results/`.
 
-**Results:** _not run with the real model yet_
+### Results
+
+All 40 intents, one run with `gemini-3.5-flash-lite` on 27 December 2026:
+
+| Metric | Value |
+|---|---|
+| Task success | 38 of 40 (95%) |
+| Constraint violations | 0 |
+| Average tool calls | 3.1 |
+| Average model requests | 3.3 |
+| Latency of the first reply, average | 6.5 s |
+| Latency of the first reply, p95 | 13.3 s |
+| Tokens in / out | 305,837 / 3,206 |
+| Actual cost | $0 (free tier) |
+| Same tokens at the paid list price | $0.10 |
+
+The run used the local database on a laptop. Latency leaves out time spent waiting for the free request limit. The price is $0.30 per million input tokens and $2.50 per million output tokens, from Google's pricing page.
+
+**The two failures**
+
+- **Intent 6, "order from Spice House 7, whatever they recommend".** That restaurant does not exist. Genie previewed a dish from Tadka Cafe 73 without saying so. Code now stops it from adding anything when the restaurant the user named was not found, so it has to ask. After the fix, this intent passed 3 of 3 runs. The other 39 were not run again.
+- **Intent 39, "make it two" with an empty cart.** Genie answered "Your cart is currently empty, so please tell me what you would like to order two of." The judge looks for a question mark, so it counts as a failure. It stays one, because loosening the judge after seeing the result would not be honest.
+
+Transcripts: `evals/results/gemini.json` and `evals/results/after-fix/`.
 
 ## Known limits
 

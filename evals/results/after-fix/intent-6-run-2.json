@@ -1,0 +1,31 @@
+[
+ {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "model": "gemini-3.5-flash-lite",
+  "passed": true,
+  "failures": [],
+  "violations": [],
+  "toolCalls": 2,
+  "modelRequests": 3,
+  "inputTokens": 5566,
+  "outputTokens": 68,
+  "latencyMs": 9511,
+  "turns": [
+   {
+    "user": "order from Spice House 7, whatever they recommend",
+    "reply": "I couldn't find a restaurant named Spice House 7. Could you please check the name or let me know another place you would like to order from?",
+    "tools": [
+     "search_restaurants",
+     "search_restaurants"
+    ],
+    "previewed": null,
+    "previewTotal": null,
+    "previewEta": null,
+    "cart": [],
+    "orders": 0,
+    "failure": null
+   }
+  ]
+ }
+]
