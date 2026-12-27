@@ -164,3 +164,7 @@ The first full run with real Gemini passed 38 of 40 with no violations.
 **After:** the intent passed 3 of 3 runs. In those runs Genie said the restaurant was not found and asked what the user wanted. The full set was not run again.
 
 The other failure, "make it two" with an empty cart, was a good answer without a question mark. The judge was not changed.
+
+## Live chat limit
+
+The first check of the live chat stopped with "Too many AI requests". Our own cap was 5 requests a minute, a guess made before the key existed, and one order needs 3 to 5. A burst of small requests showed that Google allows 15 a minute for this key. The cap is now 14, and a busy chat waits up to 35 seconds before giving up.

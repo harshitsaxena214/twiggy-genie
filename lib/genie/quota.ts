@@ -15,7 +15,7 @@ const setting = (name: string, fallback: number) => {
   const n = Number(process.env[name]);
   return Number.isInteger(n) && n > 0 ? n : fallback;
 };
-export const limits = () => ({ perMinute: setting("LLM_MAX_RPM", 5), perDay: setting("LLM_MAX_RPD", 500) });
+export const limits = () => ({ perMinute: setting("LLM_MAX_RPM", 14), perDay: setting("LLM_MAX_RPD", 500) });
 
 /** Google resets daily limits at midnight Pacific time. */
 export const quotaDay = (now = new Date()) =>

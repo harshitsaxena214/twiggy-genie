@@ -37,7 +37,7 @@ export async function POST(request: Request) {
         userId,
         text,
         connect: async () => connectMcp(mcpUrl, (await issueToken(db, userId, "mcp", TURN_TOKEN_MS)).token),
-        model: () => genieModel(db, { maxWaitMs: 25_000 }),
+        model: () => genieModel(db, { maxWaitMs: 35_000 }),
       }),
     });
   } catch (error) {
