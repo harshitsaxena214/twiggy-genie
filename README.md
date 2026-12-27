@@ -8,6 +8,36 @@ Order food from any AI assistant. Twiggy Genie is three pieces in one Next.js ap
 
 **Live link:** https://twiggy-genie-lemon-eta.vercel.app · **How it works:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
+## Try it
+
+Open the live link and choose **Start ordering** to create an account. No email check is needed. Then try:
+
+1. "Something spicy under 300, no peanuts"
+2. "Make it two"
+3. "Swap it for something less spicy"
+4. "Yes"
+
+**Test login:** `demo@twiggy.test` with the password `one-sentence`. It is a shared demo account in Bengaluru, vegetarian, allergic to peanuts, with a ₹500 budget.
+
+Automated tests do not need a login. See [Get a test token](#get-a-test-token).
+
+## Feature status
+
+| Requirement | Status | Where |
+|---|---|---|
+| M1 Sign up, log in, profile with address, diet, allergies and budget | Done | `lib/accounts.ts`, `lib/profile.ts` |
+| M2 Search filters, menus, carts, orders and the status simulator | Done | `lib/catalogue.ts`, `lib/cart.ts`, `lib/orders.ts` |
+| M3 MCP server with typed tools, a token per user and a confirmation id | Done. Tested with MCP Inspector's command line and the official SDK client, not yet with Claude Desktop or Cursor | `lib/mcp/server.ts`, `lib/checkout.ts` |
+| M4 Genie: follow-up changes, one clarifying question, preview before ordering | Done | `lib/genie/` |
+| M5 Guardrails in code | Done | `lib/guardrails.ts`, `lib/genie/state.ts` |
+| M6 Evals on all 40 intents | Done, 38 of 40 passed | `evals/` |
+| G1 Streaming replies with a tool trace | Done | `app/components/ToolTrace.tsx` |
+| G2 "Order my usual" from past orders | Done | `lib/genie/context.ts` |
+| G3 Live order tracking in the chat | Done | `app/api/orders/[id]/events/route.ts` |
+| Bonus: Hinglish and suggestions by time of day | Done | `lib/genie/replies.ts`, `app/components/suggestions.ts` |
+| Bonus: voice in and out | Built, not tested on a real microphone | `app/components/useSpeech.ts` |
+| Bonus: group orders from a shared link | Not built | |
+
 ## Run it locally
 
 You need Node 22 or newer. No database and no API key are required to start.
@@ -121,6 +151,16 @@ Three later fixes to error handling and the last step of a turn came from testin
 - **Intent 39, "make it two" with an empty cart.** Genie answered "Your cart is currently empty, so please tell me what you would like to order two of." The judge looks for a question mark, so it counts as a failure. It stays one, because loosening the judge after seeing the result would not be honest.
 
 Transcripts: `evals/results/gemini.json` and `evals/results/after-fix/`.
+
+## AI usage log
+
+| What | AI used |
+|---|---|
+| Planning, most of the code, tests and documents | Claude Code (Claude), working from my prompts and decisions |
+| Genie's replies in the app | Gemini 3.5 Flash-Lite |
+| Landing page photos and film | AI image and video generators, from prompts written with Claude |
+
+I chose the stack and the product rules, set up the accounts and keys, directed the design, made the images, and reviewed and deployed each version. [NOTES.md](NOTES.md) records what was built in each phase, the bugs found and how they were fixed.
 
 ## Known limits
 

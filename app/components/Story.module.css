@@ -50,7 +50,7 @@
 /* With motion, all chapters share one sticky screen from the first paint, so the page never jumps */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .story {
-    height: 720svh;
+    height: 900svh;
   }
   .stage {
     position: sticky;

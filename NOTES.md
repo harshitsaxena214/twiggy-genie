@@ -175,3 +175,7 @@ A four-message order on the live site found two bugs:
 
 - "Swap it for something less spicy" failed after five tool calls. The code told Gemini to use no tools on its last step, but Gemini tried to call `preview_order` anyway, and the AI SDK reports that as an error. The last step may now use a tool, and if the steps run out after a cart change, the server makes the preview itself. The first guess was a connection problem, so server and network errors are now retried too.
 - The next message was "yes", and Genie placed the old order that the user had just asked to change. A failed request now cancels the waiting preview, so a new one is needed. A test covers it.
+
+## Scroll-driven film
+
+The dish film first played by itself. It now has no clock of its own: the scroll position picks the frame, so scrolling up lifts the food back out. The file was encoded with every frame complete, because a normal video can only jump to a few key frames. It was also cut to half the frames, which brought it from 4 MB to 2.2 MB.

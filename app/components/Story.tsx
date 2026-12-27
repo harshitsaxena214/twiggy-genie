@@ -26,8 +26,9 @@ function litWindow(image: HTMLImageElement) {
   };
 }
 
-/** Position of the dish chapter, where the film plays. */
-const COOKING = 3;
+/** When each chapter settles on the timeline. The dish stays longest, so the scroll can cook it. */
+const CHAPTER_AT = [0, 1, 2, 3, 4.9, 5.9];
+const COOKING = { from: 2.8, to: 4.35 };
 
 /** One evening, told by the clock. With motion the chapters share one screen. Without it they follow each other. */
 export function Story() {
@@ -39,17 +40,16 @@ export function Story() {
       media.add(MOTION_OK, () => {
         const chapters = gsap.utils.toArray<HTMLElement>("[data-chapter]");
         const film = story.current?.querySelector("video");
+        // The film has no clock of its own: the scroll position picks the frame.
+        const showFilmFrame = () => {
+          if (!film || film.seeking || !film.duration) return;
+          const progress = gsap.utils.clamp(0, 1, (timeline.time() - COOKING.from) / (COOKING.to - COOKING.from));
+          const target = progress * (film.duration - 0.05);
+          if (Math.abs(film.currentTime - target) > 0.02) film.currentTime = target;
+        };
         const timeline = gsap.timeline({
           defaults: { ease: "power1.inOut" },
-          onUpdate: () => {
-            if (!film) return;
-            const isCooking = timeline.time() > COOKING - 0.2;
-            if (isCooking && film.paused && !film.ended) void film.play().catch(() => undefined);
-            if (!isCooking && film.currentTime > 0) {
-              film.pause();
-              film.currentTime = 0;
-            }
-          },
+          onUpdate: () => showFilmFrame(),
           scrollTrigger: {
             trigger: story.current,
             start: "top top",
@@ -62,7 +62,9 @@ export function Story() {
         chapters.forEach((chapter, i) => {
           const parts = gsap.utils.selector(chapter);
           const previous = chapters[i - 1];
-          const start = i - 0.35;
+          const at = CHAPTER_AT[i] ?? i;
+          const next = CHAPTER_AT[i + 1];
+          const start = at - 0.35;
           if (previous) {
             const leaving = previous.querySelectorAll("[data-view]");
             timeline.set(chapter, { visibility: "visible" }, start);
@@ -94,18 +96,30 @@ export function Story() {
             } else {
               timeline.from(chapter, { opacity: 0, duration: 0.35 }, start);
             }
-            timeline.from(parts("[data-line]"), { y: 50, autoAlpha: 0, duration: 0.25, stagger: 0.05 }, i);
+            timeline.from(parts("[data-line]"), { y: 50, autoAlpha: 0, duration: 0.25, stagger: 0.05 }, at);
           }
-          if (i < chapters.length - 1) {
-            timeline.to(parts("[data-copy]"), { y: -50, autoAlpha: 0, duration: 0.18 }, i + 0.5);
+          if (next !== undefined) {
+            timeline.to(parts("[data-copy]"), { y: -50, autoAlpha: 0, duration: 0.18 }, next - 0.5);
           }
         });
         timeline
           .from("[data-said]", { opacity: 0.16, duration: 0.05, stagger: 0.035 }, 1.02)
-          .from("[data-check]", { "--drawn": 0, duration: 0.15, stagger: 0.06 }, COOKING + 0.1)
+          .from("[data-check]", { "--drawn": 0, duration: 0.25, stagger: 0.27 }, 3.15)
           .to({}, { duration: 0.35 });
 
+        // Phones show no frames until a video has played once.
+        void film?.play().then(
+          () => film.pause(),
+          () => undefined,
+        );
+        film?.addEventListener("seeked", showFilmFrame);
+        film?.addEventListener("pause", showFilmFrame);
+
         gsap.from("[data-opening] > *", { y: 34, autoAlpha: 0, duration: 1, ease: "power3.out", stagger: 0.12 });
+        return () => {
+          film?.removeEventListener("seeked", showFilmFrame);
+          film?.removeEventListener("pause", showFilmFrame);
+        };
       });
     },
     { scope: story },
