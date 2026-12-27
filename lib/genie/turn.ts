@@ -140,15 +140,23 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
   type CallTool = (name: string, args: Record<string, unknown>) => Promise<ToolReply>;
   type Say = (message: string) => void;
 
+  /** A tool call made by code instead of the model. It shows in the trace like any other. */
+  async function callFromCode(
+    callTool: CallTool,
+    writer: UIMessageStreamWriter,
+    toolName: string,
+    input: Record<string, unknown>,
+  ) {
+    const toolCallId = generateId();
+    writer.write({ type: "tool-input-available", toolCallId, toolName, input, dynamic: true });
+    const reply = await callTool(toolName, input);
+    writer.write({ type: "tool-output-available", toolCallId, output: reply.data, dynamic: true });
+    return reply;
+  }
+
   /** The user said yes to a preview from an earlier turn, so code places the order. No model is involved. */
   async function placeConfirmed(pending: PendingOrder, callTool: CallTool, writer: UIMessageStreamWriter, say: Say) {
-    const traced = async (toolName: string, input: Record<string, unknown>) => {
-      const toolCallId = generateId();
-      writer.write({ type: "tool-input-available", toolCallId, toolName, input, dynamic: true });
-      const reply = await callTool(toolName, input);
-      writer.write({ type: "tool-output-available", toolCallId, output: reply.data, dynamic: true });
-      return reply;
-    };
+    const traced = (name: string, input: Record<string, unknown>) => callFromCode(callTool, writer, name, input);
     const placed = await traced("place_order", {
       confirmation_id: pending.confirmationId,
       confirm_high_value: pending.needsSecondYes,
@@ -169,6 +177,7 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
 
   async function askModel(client: Client, callTool: CallTool, writer: UIMessageStreamWriter, say: Say) {
     let preview: Record<string, unknown> | null = null;
+    let cartChanged = false;
     let namedPlaceIsMissing = false;
     // The model may ask for several tools at once. They run in order, so a preview always sees the finished cart.
     let queue: Promise<unknown> = Promise.resolve();
@@ -197,7 +206,10 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
                   namedPlaceIsMissing = true;
                 if (reply.ok) {
                   if (t.name === "preview_order") preview = reply.data;
-                  else if (t.name === "add_to_cart" || t.name === "update_cart_item") preview = null;
+                  else if (t.name === "add_to_cart" || t.name === "update_cart_item") {
+                    preview = null;
+                    cartChanged = true;
+                  }
                 }
                 return reply.ok ? compact(t.name, reply.data) : reply.data;
               }),
@@ -213,8 +225,6 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
       messages: await convertToModelMessages(trimHistory(history), { ignoreIncompleteToolCalls: true }),
       tools,
       stopWhen: [isStepCount(MAX_STEPS), () => preview !== null],
-      // The last allowed request must be an answer, not another tool call.
-      prepareStep: ({ stepNumber }) => (stepNumber === MAX_STEPS - 1 ? { toolChoice: "none" } : {}),
       temperature: 0.2,
       maxRetries: 0,
       abortSignal: AbortSignal.timeout(timeoutMs),
@@ -242,6 +252,12 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
       if (chunk.type === "error") continue;
       if (chunk.type === "text-delta" && chunk.delta.trim()) spoke = true;
       writer.write(chunk);
+    }
+    if (!preview && !failure && !spoke && cartChanged) {
+      const checked = beforeTool(state, text, "preview_order", {});
+      const reply = await callFromCode(callTool, writer, "preview_order", "args" in checked ? checked.args : {});
+      if (!reply.ok) return say(`${reply.data.message}`);
+      preview = reply.data;
     }
     if (preview) say(previewText(preview, hinglish));
     else if (failure) say(explain(failure));

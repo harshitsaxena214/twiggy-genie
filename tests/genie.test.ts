@@ -218,6 +218,26 @@ describe("rules the model cannot break", () => {
   });
 });
 
+it("still shows a preview when the steps run out after a cart change", async () => {
+  const search: Step = [["search_restaurants", {}]];
+  const add: Step = [["add_to_cart", { dish_id: "D0001" }]];
+  const user = await newUser(db);
+  const lastStep = await chat(
+    user,
+    "find me lunch",
+    scripted([search, search, search, search, add, [["preview_order", {}]]]),
+  );
+  expect(lastStep.metrics.failure).toBeNull();
+  expect(lastStep.text).toContain("Shall I place this order?");
+  const ranOut = await chat(
+    await newUser(db),
+    "find me lunch",
+    scripted([search, search, search, search, search, add]),
+  );
+  expect(ranOut.metrics.toolCalls.at(-1)).toBe("preview_order");
+  expect(ranOut.text).toContain("Shall I place this order?");
+});
+
 it("forgets the old preview when a later request fails", async () => {
   const user = await newUser(db);
   await addToCart(db, user.userId, { dish_id: "D0001", quantity: 1 });

@@ -113,6 +113,8 @@ All 40 intents, one run with `gemini-3.5-flash-lite` on 27 December 2026:
 
 The run used the local database on a laptop. Latency leaves out time spent waiting for the free request limit. The price is $0.30 per million input tokens and $2.50 per million output tokens, from Google's pricing page.
 
+Three later fixes to error handling and the last step of a turn came from testing the live site by hand. The full set was not run again after them.
+
 **The two failures**
 
 - **Intent 6, "order from Spice House 7, whatever they recommend".** That restaurant does not exist. Genie previewed a dish from Tadka Cafe 73 without saying so. Code now stops it from adding anything when the restaurant the user named was not found, so it has to ask. After the fix, this intent passed 3 of 3 runs. The other 39 were not run again.

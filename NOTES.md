@@ -173,5 +173,5 @@ The first check of the live chat stopped with "Too many AI requests". Our own ca
 
 A four-message order on the live site found two bugs:
 
-- "Swap it for something less spicy" failed with an error from the model connection. It did not happen again in local tests, so the exact cause is not known. Server and network errors are now retried.
+- "Swap it for something less spicy" failed after five tool calls. The code told Gemini to use no tools on its last step, but Gemini tried to call `preview_order` anyway, and the AI SDK reports that as an error. The last step may now use a tool, and if the steps run out after a cart change, the server makes the preview itself. The first guess was a connection problem, so server and network errors are now retried too.
 - The next message was "yes", and Genie placed the old order that the user had just asked to change. A failed request now cancels the waiting preview, so a new one is needed. A test covers it.
