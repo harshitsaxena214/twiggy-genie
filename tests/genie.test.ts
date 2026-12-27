@@ -218,6 +218,16 @@ describe("rules the model cannot break", () => {
   });
 });
 
+it("forgets the old preview when a later request fails", async () => {
+  const user = await newUser(db);
+  await addToCart(db, user.userId, { dish_id: "D0001", quantity: 1 });
+  await chat(user, "preview please", scripted([[["preview_order", {}]]]));
+  const broken = { ...scripted(["unused"]), doStream: async () => Promise.reject(new Error("connection lost")) };
+  expect((await chat(user, "swap it for something else", broken)).metrics.failure).toBe("TURN_FAILED");
+  const yes = await chat(user, "yes", scripted(["What would you like to change?"]));
+  expect(yes.metrics.toolCalls).not.toContain("place_order");
+});
+
 it("does not swap a restaurant the user named for another one", async () => {
   const add: Step = [["add_to_cart", { dish_id: "D0001" }]];
   const swap = (text: string) =>
@@ -272,6 +282,8 @@ describe("quota", () => {
     });
     const overloaded = new APICallError({ message: "503", url: "", requestBodyValues: {}, statusCode: 503 });
     expect(readRetryable(overloaded)?.daily).toBe(false);
+    const lost = new APICallError({ message: "reset", url: "", requestBodyValues: {}, isRetryable: true });
+    expect(readRetryable(lost)?.overloaded).toBe(true);
     expect(readRetryable(new Error("x"))).toBeNull();
     expect(quotaDay(new Date("2026-12-27T07:59:00Z"))).toBe("2026-12-26");
     expect(quotaDay(new Date("2026-12-27T08:00:00Z"))).toBe("2026-12-27");

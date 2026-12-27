@@ -85,6 +85,8 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
   const explain = (cause: unknown) => {
     const error = readRetryable(cause) ? overloaded() : cause;
     metrics.failure = error instanceof AppError ? error.code : "TURN_FAILED";
+    // The request that failed may have been a change, so a later "yes" must not place the old preview.
+    if (state) state = { ...state, pending: null };
     return failureText(error);
   };
   const hinglish = isHinglish(text);
@@ -112,7 +114,7 @@ export function runTurn({ db, userId, text, connect, model, timeoutMs = TURN_TIM
           say(secondYesText(state.pending, hinglish));
           return;
         }
-        const mcp = await connect();
+        const mcp = await connect().catch(connect);
         client = mcp;
         const callTool = async (name: string, args: Record<string, unknown>): Promise<ToolReply> => {
           metrics.toolCalls.push(name);

@@ -168,3 +168,10 @@ The other failure, "make it two" with an empty cart, was a good answer without a
 ## Live chat limit
 
 The first check of the live chat stopped with "Too many AI requests". Our own cap was 5 requests a minute, a guess made before the key existed, and one order needs 3 to 5. A burst of small requests showed that Google allows 15 a minute for this key. The cap is now 14, and a busy chat waits up to 35 seconds before giving up.
+
+## Live order check
+
+A four-message order on the live site found two bugs:
+
+- "Swap it for something less spicy" failed with an error from the model connection. It did not happen again in local tests, so the exact cause is not known. Server and network errors are now retried.
+- The next message was "yes", and Genie placed the old order that the user had just asked to change. A failed request now cancels the waiting preview, so a new one is needed. A test covers it.

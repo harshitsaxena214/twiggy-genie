@@ -22,11 +22,13 @@ export const quotaDay = (now = new Date()) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(now);
 export const dayKey = (modelId: string) => `llm-day:${modelId}:${quotaDay()}`;
 
-/** Reads errors worth waiting for: a used-up quota (429) or an overloaded model (503). */
+/** Reads errors worth waiting for: a used-up quota (429), or a server or network problem that may pass. */
 export function readRetryable(error: unknown): { daily: boolean; overloaded: boolean; retryMs: number } | null {
   const { statusCode, code, data } = (error ?? {}) as { statusCode?: number; code?: unknown; data?: unknown };
   const status = statusCode ?? code;
-  if (status === 503) return { daily: false, overloaded: true, retryMs: OVERLOAD_RETRY_MS };
+  const isServerError = typeof status === "number" && status >= 500;
+  const isNetworkError = APICallError.isInstance(error) && error.isRetryable && status === undefined;
+  if (isServerError || isNetworkError) return { daily: false, overloaded: true, retryMs: OVERLOAD_RETRY_MS };
   if (status !== 429) return null;
   const response = APICallError.isInstance(error) ? error : undefined;
   const body = response?.responseBody ?? JSON.stringify(data ?? "");
