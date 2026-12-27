@@ -134,3 +134,19 @@ After the fixes the mock passes 39 of 40. This only shows that the script works.
 ## Code review
 
 Added Biome for linting and formatting. Its first run also reformatted `PROMPT.md` and `BRIEF.md`. Both were restored to their exact original bytes, and Markdown is now excluded. Also removed duplicate helpers and added a retry for an overloaded model (503).
+
+## Real Gemini and Neon
+
+The MCP check passes 11 of 11 on Neon, including 3 simultaneous orders.
+
+The first 3 real intents all passed, but reading the transcripts showed three problems:
+
+- Gemini reported "high demand" inside a stream that had opened normally, so the retry never saw it. The stream is now held until real output arrives, and an overload is retried or sent to the fallback model.
+- The judge passed that failed turn. A failed turn can no longer pass, and an intent stopped by an unavailable model is run again later.
+- Genie answered plain English in Hinglish. Code now decides the reply language and tells the model.
+
+After the fixes the same 3 intents pass, and the transcripts are correct.
+
+## Landing page
+
+Logged-out visitors see a page built around a delivery bag. Its order slip checks one sentence line by line, using a real dish from the dataset. Log in and sign up moved to `/login`.

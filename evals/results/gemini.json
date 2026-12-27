@@ -8,9 +8,9 @@
   "violations": [],
   "toolCalls": 4,
   "modelRequests": 3,
-  "inputTokens": 6914,
-  "outputTokens": 110,
-  "latencyMs": 25314,
+  "inputTokens": 6922,
+  "outputTokens": 106,
+  "latencyMs": 25935,
   "turns": [
    {
     "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
@@ -34,7 +34,8 @@
       "quantity": 1
      }
     ],
-    "orders": 0
+    "orders": 0,
+    "failure": null
    },
    {
     "user": "yes",
@@ -46,7 +47,8 @@
     "previewTotal": null,
     "previewEta": null,
     "cart": [],
-    "orders": 1
+    "orders": 1,
+    "failure": null
    }
   ]
  },
@@ -59,19 +61,20 @@
   "violations": [],
   "toolCalls": 0,
   "modelRequests": 1,
-  "inputTokens": 1729,
-  "outputTokens": 23,
-  "latencyMs": 12329,
+  "inputTokens": 1733,
+  "outputTokens": 27,
+  "latencyMs": 10225,
   "turns": [
    {
     "user": "something nice",
-    "reply": "Kuch achha khane ke liye aapka kya man hai - North Indian, Chinese, ya kuch Street Food?",
+    "reply": "What kind of food are you in the mood for today? We have some great North Indian, South Indian, and Chinese options available.",
     "tools": [],
     "previewed": null,
     "previewTotal": null,
     "previewEta": null,
     "cart": [],
-    "orders": 0
+    "orders": 0,
+    "failure": null
    }
   ]
  },
@@ -84,13 +87,13 @@
   "violations": [],
   "toolCalls": 3,
   "modelRequests": 4,
-  "inputTokens": 9031,
-  "outputTokens": 73,
-  "latencyMs": 22368,
+  "inputTokens": 9047,
+  "outputTokens": 85,
+  "latencyMs": 33665,
   "turns": [
    {
     "user": "order from Spice House 7, whatever they recommend",
-    "reply": "Mujhe Spice House 7 naam ka restaurant nahi mila, lekin Tadka Cafe 73 hai I had a problem reaching the AI model. Your cart is safe, and you can still order from the cart panel.",
+    "reply": "I couldn't find a restaurant named Spice House 7. Did you mean Tadka Cafe 73, or would you like to try something else?",
     "tools": [
      "search_restaurants",
      "search_restaurants",
@@ -100,7 +103,8 @@
     "previewTotal": null,
     "previewEta": null,
     "cart": [],
-    "orders": 0
+    "orders": 0,
+    "failure": null
    }
   ]
  }

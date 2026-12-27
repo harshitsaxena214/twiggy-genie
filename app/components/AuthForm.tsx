@@ -5,9 +5,9 @@ import { type FormEvent, useState } from "react";
 import { api, errorText } from "./api";
 import { ProfileFields, readProfile } from "./ProfileFields";
 
-export function AuthForm() {
+export function AuthForm({ startNew }: { startNew: boolean }) {
   const router = useRouter();
-  const [isNew, setIsNew] = useState(false);
+  const [isNew, setIsNew] = useState(startNew);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -20,6 +20,7 @@ export function AuthForm() {
     try {
       if (isNew) await api("/api/auth/signup", "POST", { ...login, profile: readProfile(form) });
       else await api("/api/auth/login", "POST", login);
+      router.replace("/");
       router.refresh();
     } catch (cause) {
       setError(errorText(cause));
@@ -28,12 +29,8 @@ export function AuthForm() {
   }
 
   return (
-    <main className="auth">
-      <h1>Twiggy Genie</h1>
-      <p>
-        Tell Genie what you feel like eating. It checks your diet, allergies and budget, and orders only after you say
-        yes.
-      </p>
+    <>
+      <h1>{isNew ? "Tell Genie how you eat" : "Welcome back"}</h1>
       <form onSubmit={submit} className="card">
         <label>
           Email
@@ -69,6 +66,6 @@ export function AuthForm() {
           {isNew ? "I already have an account" : "New here? Create an account"}
         </button>
       </form>
-    </main>
+    </>
   );
 }
