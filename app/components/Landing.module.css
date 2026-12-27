@@ -3,7 +3,6 @@
   font-size: 1.2rem;
   line-height: 1.5;
 }
-.page h1,
 .page h2 {
   margin: 0;
   font-weight: 800;
@@ -19,60 +18,6 @@
   margin: 0;
 }
 
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem 1.6rem;
-  height: 4.5rem;
-  padding: 0 var(--side);
-  background: var(--turmeric);
-}
-.bar a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.bar a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 5px;
-}
-.brand {
-  margin-right: auto;
-  font-weight: 800;
-  font-size: 1.5rem;
-  letter-spacing: -0.02em;
-}
-
-.hero {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 5vw;
-  min-height: calc(100svh - 4.5rem);
-  padding: 0 var(--side);
-  background: var(--turmeric);
-  overflow: hidden;
-}
-.pitch {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 1.6rem;
-  padding: 2rem 0 5rem;
-}
-.pitch h1 {
-  font-size: clamp(4rem, min(10.5vw, 21svh), 11rem);
-}
-.pitch blockquote {
-  margin: 0;
-  max-width: 24ch;
-  font-size: clamp(1.4rem, 2vw, 2rem);
-  font-weight: 600;
-  line-height: 1.2;
-}
 .button {
   display: inline-flex;
   align-items: center;
@@ -91,81 +36,8 @@
   background: var(--accent-dark);
 }
 
-/* A kraft bag: cut edge on top, a fold below it, two side creases */
-.bag {
-  position: relative;
-  align-self: end;
-  justify-self: end;
-  width: min(100%, 29rem);
-  padding: 6.5rem 2.4rem 3.5rem;
-  background:
-    linear-gradient(#8a6238, #8a6238) 0 3.6rem / 100% 2px no-repeat,
-    linear-gradient(#a97d4d, #a97d4d) 1.1rem 100% / 2px calc(100% - 3.6rem) no-repeat,
-    linear-gradient(#a97d4d, #a97d4d) calc(100% - 1.1rem) 100% / 2px calc(100% - 3.6rem) no-repeat,
-    #c39a68;
-  mask:
-    conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / 1.2rem 0.6rem repeat-x,
-    linear-gradient(#000, #000) 0 0.58rem / 100% 100% no-repeat;
-}
-.slip {
-  position: relative;
-  padding: 1.6rem 1.5rem 1.4rem;
-  background: #fdfdf9;
-  rotate: -1.6deg;
-  box-shadow: 3px 6px 10px rgb(43 29 26 / 0.3);
-  animation: print 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.25s both;
-}
-.slip::before {
-  content: "";
-  position: absolute;
-  top: 0.55rem;
-  left: calc(50% - 1.1rem);
-  width: 2.2rem;
-  height: 4px;
-  border-radius: 2px;
-  background: #8b8f8c;
-}
-@keyframes print {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 -1rem -1.5rem -1rem);
-  }
-}
-.page .shop {
-  margin-top: 0.4rem;
-  font-weight: 800;
-  font-size: 1.5rem;
-}
-.slip dl {
-  margin: 0.8rem 0;
-}
-.slip dl > div {
-  padding: 0.5rem 0;
-  border-top: 1px solid var(--line);
-}
-.slip dt {
-  font-weight: 700;
-  line-height: 1.25;
-}
-.slip dd {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.3;
-  color: var(--ok);
-}
-.slip dd::before {
-  content: "✓ ";
-}
-.page .waiting {
-  padding-top: 0.9rem;
-  border-top: 2px dashed var(--text);
-  font-weight: 800;
-  color: var(--accent);
-}
-
 .rules {
+  overflow: hidden;
   padding: clamp(4.5rem, 9vw, 9rem) var(--side);
   background: #2f4a33;
   color: #f3f4ee;
@@ -228,6 +100,8 @@
 }
 
 .end {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -239,34 +113,20 @@
   max-width: 58ch;
   font-size: 1.05rem;
 }
+.table {
+  display: flex;
+  gap: 2vw;
+  align-self: flex-end;
+  margin: 1rem 0 -9vw;
+}
+.table svg {
+  display: block;
+  width: clamp(7rem, 20vw, 20rem);
+}
 
 @media (max-width: 860px) {
-  .bar a:not(:last-child) {
-    display: none;
-  }
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    min-height: 0;
-  }
-  .pitch {
-    padding: 1.4rem 0 3rem;
-  }
-  .pitch h1 {
-    font-size: clamp(4rem, 21vw, 8rem);
-  }
-  .bag {
-    justify-self: center;
-    padding: 5.6rem 1.6rem 2.6rem;
-  }
   .rules dl,
   .assistants {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slip {
-    animation: none;
   }
 }

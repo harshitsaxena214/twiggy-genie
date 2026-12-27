@@ -149,4 +149,4 @@ After the fixes the same 3 intents pass, and the transcripts are correct.
 
 ## Landing page
 
-Logged-out visitors see a page built around a delivery bag. Its order slip checks one sentence line by line, using a real dish from the dataset. Log in and sign up moved to `/login`.
+Logged-out visitors see the sentence they could say to Genie. Changing the craving changes the word, the colour, the dish and its order slip. The dishes are real entries from the dataset, drawn in SVG. Log in and sign up moved to `/login`.

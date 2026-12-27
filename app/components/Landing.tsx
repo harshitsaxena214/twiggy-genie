@@ -1,14 +1,9 @@
 import Link from "next/link";
 import { Arrow } from "./Arrow";
+import { CravingHero } from "./CravingHero";
+import { GulabJamun, Idli, Kadai } from "./Dishes";
 import styles from "./Landing.module.css";
-
-const CHECKS = [
-  { asked: "spicy", found: "Kadai Paneer, spice 4 of 5" },
-  { asked: "under ₹300", found: "₹272 in total" },
-  { asked: "in 30 minutes", found: "about 24 minutes" },
-  { asked: "no peanuts", found: "none listed" },
-  { asked: "vegetarian", found: "no meat, fish or egg" },
-];
+import { ScrollScenes } from "./ScrollScenes";
 
 const RULES = [
   { name: "Your diet", rule: "Vegetarian, Jain, with eggs or anything. A dish that doesn't fit can't enter the cart." },
@@ -23,77 +18,61 @@ const RULES = [
 export function Landing() {
   return (
     <div className={styles.page}>
-      <nav className={styles.bar} aria-label="Main">
-        <span className={styles.brand}>Twiggy Genie</span>
-        <a href="#rules">How it stays safe</a>
-        <a href="#assistants">Use it in Claude</a>
-        <Link href="/login">Log in</Link>
-      </nav>
-
       <main>
-        <section className={styles.hero}>
-          <div className={styles.pitch}>
-            <h1>Dinner in one sentence</h1>
-            <blockquote>“Something spicy under ₹300, in 30 minutes, no peanuts. I'm vegetarian.”</blockquote>
-            <p>Genie finds the dish, checks every word and waits for your yes.</p>
+        <CravingHero />
+        <ScrollScenes>
+          <section id="rules" data-scene="rules" className={styles.rules}>
+            <h2>Four things Genie can't skip</h2>
+            <dl>
+              {RULES.map(({ name, rule }) => (
+                <div key={name} data-rule>
+                  <dt>{name}</dt>
+                  <dd>{rule}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section id="assistants" data-scene="chat" className={styles.assistants}>
+            <div>
+              <h2>Already talking to Claude?</h2>
+              <p>Order from there too. Create an account, open Profile and copy your private token.</p>
+            </div>
+            <ol aria-label="Example order from another assistant">
+              <li className={styles.you} data-bubble="you">
+                Get me chicken biryani for two from Twiggy
+              </li>
+              <li data-bubble="genie">2 × Hyderabadi Chicken Biryani, ₹462, about 32 minutes. Shall I place it?</li>
+              <li className={styles.you} data-bubble="you">
+                Yes
+              </li>
+              <li data-bubble="genie">Placed. Masala Cafe 68 is on it.</li>
+            </ol>
+          </section>
+
+          <section className={styles.end} data-scene="end">
+            <h2>So, what are you hungry for?</h2>
             <Link href="/login?new=1" className={styles.button}>
               Start ordering
               <Arrow />
             </Link>
-          </div>
-
-          <div className={styles.bag}>
-            <div className={styles.slip}>
-              <p className={styles.shop}>Tadka Cafe 73</p>
-              <dl>
-                {CHECKS.map(({ asked, found }) => (
-                  <div key={asked}>
-                    <dt>{asked}</dt>
-                    <dd>{found}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className={styles.waiting}>Waiting for your yes</p>
-            </div>
-          </div>
-        </section>
-
-        <section id="rules" className={styles.rules}>
-          <h2>Four things Genie can't skip</h2>
-          <dl>
-            {RULES.map(({ name, rule }) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{rule}</dd>
+            <p>
+              120 restaurants and 3,000 dishes in six Indian cities. This is a contest project, so restaurants, orders
+              and deliveries are simulated.
+            </p>
+            <div className={styles.table} aria-hidden="true">
+              <div data-roll>
+                <Kadai />
               </div>
-            ))}
-          </dl>
-        </section>
-
-        <section id="assistants" className={styles.assistants}>
-          <div>
-            <h2>Already talking to Claude?</h2>
-            <p>Order from there too. Create an account, open Profile and copy your private token.</p>
-          </div>
-          <ol aria-label="Example order from another assistant">
-            <li className={styles.you}>Get me chicken biryani for two from Twiggy</li>
-            <li>2 × Hyderabadi Chicken Biryani, ₹462, about 32 minutes. Shall I place it?</li>
-            <li className={styles.you}>Yes</li>
-            <li>Placed. Masala Cafe 68 is on it.</li>
-          </ol>
-        </section>
-
-        <section className={styles.end}>
-          <h2>So, what are you hungry for?</h2>
-          <Link href="/login?new=1" className={styles.button}>
-            Start ordering
-            <Arrow />
-          </Link>
-          <p>
-            120 restaurants and 3,000 dishes in six Indian cities. This is a contest project, so restaurants, orders and
-            deliveries are simulated.
-          </p>
-        </section>
+              <div data-roll>
+                <Idli />
+              </div>
+              <div data-roll>
+                <GulabJamun />
+              </div>
+            </div>
+          </section>
+        </ScrollScenes>
       </main>
     </div>
   );
