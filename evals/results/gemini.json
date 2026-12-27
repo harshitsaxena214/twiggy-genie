@@ -1,0 +1,107 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "model": "gemini-3.5-flash-lite",
+  "passed": true,
+  "failures": [],
+  "violations": [],
+  "toolCalls": 4,
+  "modelRequests": 3,
+  "inputTokens": 6914,
+  "outputTokens": 110,
+  "latencyMs": 25314,
+  "turns": [
+   {
+    "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+    "reply": "From Tadka Cafe 73: 1 × Kadai Paneer (Regular) (₹272).\nTotal ₹272, arriving in about 24 minutes at City centre, Bengaluru.\nShall I place this order? Reply yes to confirm, or tell me what to change.",
+    "tools": [
+     "search_restaurants",
+     "add_to_cart",
+     "preview_order"
+    ],
+    "previewed": [
+     {
+      "dish_id": "D1815",
+      "quantity": 1
+     }
+    ],
+    "previewTotal": 272,
+    "previewEta": 24,
+    "cart": [
+     {
+      "dish_id": "D1815",
+      "quantity": 1
+     }
+    ],
+    "orders": 0
+   },
+   {
+    "user": "yes",
+    "reply": "Your order is placed. Tadka Cafe 73 is on it: ₹272, arriving in about 24 minutes.",
+    "tools": [
+     "place_order"
+    ],
+    "previewed": null,
+    "previewTotal": null,
+    "previewEta": null,
+    "cart": [],
+    "orders": 1
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "text": "something nice",
+  "model": "gemini-3.5-flash-lite",
+  "passed": true,
+  "failures": [],
+  "violations": [],
+  "toolCalls": 0,
+  "modelRequests": 1,
+  "inputTokens": 1729,
+  "outputTokens": 23,
+  "latencyMs": 12329,
+  "turns": [
+   {
+    "user": "something nice",
+    "reply": "Kuch achha khane ke liye aapka kya man hai - North Indian, Chinese, ya kuch Street Food?",
+    "tools": [],
+    "previewed": null,
+    "previewTotal": null,
+    "previewEta": null,
+    "cart": [],
+    "orders": 0
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "model": "gemini-3.5-flash-lite",
+  "passed": true,
+  "failures": [],
+  "violations": [],
+  "toolCalls": 3,
+  "modelRequests": 4,
+  "inputTokens": 9031,
+  "outputTokens": 73,
+  "latencyMs": 22368,
+  "turns": [
+   {
+    "user": "order from Spice House 7, whatever they recommend",
+    "reply": "Mujhe Spice House 7 naam ka restaurant nahi mila, lekin Tadka Cafe 73 hai I had a problem reaching the AI model. Your cart is safe, and you can still order from the cart panel.",
+    "tools": [
+     "search_restaurants",
+     "search_restaurants",
+     "search_restaurants"
+    ],
+    "previewed": null,
+    "previewTotal": null,
+    "previewEta": null,
+    "cart": [],
+    "orders": 0
+   }
+  ]
+ }
+]

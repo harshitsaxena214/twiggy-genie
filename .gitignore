@@ -1,0 +1,19 @@
+node_modules/
+.next/
+.vercel/
+coverage/
+*.log
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+
+# contest brief, kept local
+BRIEF.md
+
+# local dev database
+.pglite/
+next-env.d.ts
+
+# mock runs only test the eval script
+evals/results/mock.json
